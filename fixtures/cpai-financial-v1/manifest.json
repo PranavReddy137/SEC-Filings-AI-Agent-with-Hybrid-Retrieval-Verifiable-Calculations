@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "kind": "synthetic_fixture",
+  "rights": "cpai-authored-synthetic",
+  "coverage_through": "2025-05-31",
+  "issuers": [
+    {
+      "cik": "9900000001",
+      "ticker": "CPAIA",
+      "name": "cpai Synthetic Orchard Instruments"
+    },
+    {
+      "cik": "9900000002",
+      "ticker": "CPAIB",
+      "name": "cpai Synthetic Tidal Ceramics"
+    }
+  ],
+  "filings": [
+    {
+      "cik": "9900000001",
+      "accession": "9900000001-24-000001",
+      "form": "10-Q",
+      "reported": {
+        "kind": "duration",
+        "start": "2024-07-01",
+        "end": "2024-09-30",
+        "fy": 2024,
+        "fp": "Q3"
+      },
+      "filed_on": "2024-11-06",
+      "accepted_at": "2024-11-06T16:10:00-05:00",
+      "available_at": "2024-11-06T16:11:00-05:00",
+      "amends": null,
+      "asset": "cpai-orchard-quarter.csv",
+      "sha256": "dd68abe4cab874c9ee56fe6e88c4742ffb1acb9c8f3b80e908e9d2caf449acfc",
+      "size": 428,
+      "row_count": 3
+    },
+    {
+      "cik": "9900000001",
+      "accession": "9900000001-25-000002",
+      "form": "10-K",
+      "reported": {
+        "kind": "duration",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "fy": 2024,
+        "fp": "FY"
+      },
+      "filed_on": "2025-02-21",
+      "accepted_at": "2025-02-21T16:11:00-05:00",
+      "available_at": "2025-02-21T16:12:00-05:00",
+      "amends": null,
+      "asset": "cpai-orchard-annual.csv",
+      "sha256": "23774b18355dcca0699838dca78d20c1c6119afa26482620e8b352ea78ea22a8",
+      "size": 814,
+      "row_count": 6
+    },
+    {
+      "cik": "9900000001",
+      "accession": "9900000001-25-000003",
+      "form": "10-K/A",
+      "reported": {
+        "kind": "duration",
+        "start": "2024-01-01",
+        "end": "2024-12-31",
+        "fy": 2024,
+        "fp": "FY"
+      },
+      "filed_on": "2025-04-01",
+      "accepted_at": "2025-04-01T23:50:00-04:00",
+      "available_at": "2025-04-02T00:05:00-04:00",
+      "amends": "9900000001-25-000002",
+      "asset": "cpai-orchard-amendment.csv",
+      "sha256": "972934281db6bd629b4c9d0750c7b187b5d790da9b154d68345513011f8a8356",
+      "size": 206,
+      "row_count": 1
+    },
+    {
+      "cik": "9900000002",
+      "accession": "9900000002-24-000001",
+      "form": "10-K",
+      "reported": {
+        "kind": "duration",
+        "start": "2023-01-29",
+        "end": "2024-02-03",
+        "fy": 2024,
+        "fp": "FY"
+      },
+      "filed_on": "2024-03-15",
+      "accepted_at": "2024-03-15T16:05:00-04:00",
+      "available_at": "2024-03-15T16:06:00-04:00",
+      "amends": null,
+      "asset": "cpai-tidal-annual.csv",
+      "sha256": "758dacb86985ca310b98685623e4f3f6f7b871843fad80ba60ac7ceba93015e7",
+      "size": 442,
+      "row_count": 3
+    },
+    {
+      "cik": "9900000002",
+      "accession": "9900000002-23-000002",
+      "form": "10-Q",
+      "reported": {
+        "kind": "duration",
+        "start": "2023-07-30",
+        "end": "2023-10-28",
+        "fy": 2024,
+        "fp": "Q3"
+      },
+      "filed_on": "2023-12-01",
+      "accepted_at": "2023-12-01T15:15:00-05:00",
+      "available_at": "2023-12-01T15:16:00-05:00",
+      "amends": null,
+      "asset": "cpai-tidal-quarter.csv",
+      "sha256": "df10c39627792b0b917b1fc39fe8fbe36ed429e27cb599b2ee26a8ae8b83c47a",
+      "size": 324,
+      "row_count": 2
+    }
+  ],
+  "expected": {
+    "issuers": 2,
+    "filings": 5,
+    "observations": 15
+  }
+}

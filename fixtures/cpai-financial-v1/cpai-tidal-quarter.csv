@@ -1,0 +1,3 @@
+cik,accession,concept,kind,start,end,fy,fp,scope,unit,currency,scale,decimals,reported
+9900000002,9900000002-23-000002,cpai:Revenue,duration,2023-07-30,2023-10-28,2024,Q3,consolidated,monetary,EUR,6,-6,22
+9900000002,9900000002-23-000002,cpai:Revenue,duration,2023-01-29,2023-10-28,2024,YTD,consolidated,monetary,EUR,6,-6,70

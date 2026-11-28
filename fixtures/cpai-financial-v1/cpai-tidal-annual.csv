@@ -1,0 +1,4 @@
+cik,accession,concept,kind,start,end,fy,fp,scope,unit,currency,scale,decimals,reported
+9900000002,9900000002-24-000001,cpai:Revenue,duration,2023-01-29,2024-02-03,2024,FY,consolidated,monetary,EUR,3,-1,98765.43
+9900000002,9900000002-24-000001,cpai:OperatingIncome,duration,2023-01-29,2024-02-03,2024,FY,consolidated,monetary,EUR,6,-6,nil
+9900000002,9900000002-24-000001,cpai:Cash,instant,,2024-02-03,2024,FY,consolidated,monetary,EUR,6,-6,15

@@ -1,0 +1,7 @@
+cik,accession,concept,kind,start,end,fy,fp,scope,unit,currency,scale,decimals,reported
+9900000001,9900000001-25-000002,cpai:Revenue,duration,2024-01-01,2024-12-31,2024,FY,consolidated,monetary,USD,6,-6,120
+9900000001,9900000001-25-000002,cpai:Revenue,duration,2024-01-01,2024-12-31,2024,FY,segment:hardware,monetary,USD,6,-6,17
+9900000001,9900000001-25-000002,cpai:OperatingIncome,duration,2024-01-01,2024-12-31,2024,FY,consolidated,monetary,USD,6,-6,-5
+9900000001,9900000001-25-000002,cpai:ResearchDevelopment,duration,2024-01-01,2024-12-31,2024,FY,consolidated,monetary,USD,6,-6,0
+9900000001,9900000001-25-000002,cpai:Cash,instant,,2024-12-31,2024,FY,consolidated,monetary,USD,3,-3,8000
+9900000001,9900000001-25-000002,cpai:SharesOutstanding,instant,,2024-12-31,2024,FY,consolidated,shares,,0,0,9007199254740993
