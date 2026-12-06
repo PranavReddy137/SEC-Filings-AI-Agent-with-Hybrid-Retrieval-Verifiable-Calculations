@@ -67,6 +67,9 @@ logs
 traces
 runtime
 docs/HANDOFF.md
+docs/HLD.md
+docs/LLD.md
+docs/DEVELOPMENT.md
 docs/PLANS.md
 docs/PROGRESS.md
 docs/PRD.md
@@ -75,3 +78,7 @@ docs/SHOWCASE.md
 docs/TRACEABILITY.md
 audits/m1d/AUDIT.md
 audits/**/*.json
+
+.streamlit/secrets.toml
+
+docs/.Rhistory

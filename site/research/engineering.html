@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cpai · Engineering</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="workspace.css">
+<script defer src="architecture.js"></script>
+</head>
+<body>
+<header class="topbar"><div class="topbar-inner"><a class="brand" href="./index.html" aria-label="cpai research">cpai<span>.</span></a>
+<nav aria-label="Workspace"><a href="./index.html">Research</a><a href="./index.html#companies">Companies</a><a href="./index.html#filings">Filings</a><a aria-current="page" href="./engineering.html">Engineering</a></nav></div></header>
+<main class="engineering">
+<h1>Engineering</h1>
+<div class="intro">
+<p>Follow the filing data from SEC EDGAR to the stored evidence, then see how a research request becomes a verified answer.</p>
+</div>
+<section class="card" aria-labelledby="ingestion-title">
+<div class="section-title">
+<h2 id="ingestion-title">Offline ingestion and indexing</h2>
+<p class="sub">An immutable filing snapshot feeds a financial data path and a search indexing path. Select a component to inspect its inputs, outputs and constraints.</p>
+</div>
+<div id="ingestion"></div>
+<p class="sub">The accepted corpus has 20 issuers and 241 filings. 429,286 of 430,244 value-bearing observations have accession-specific source anchors. 123 audited source cells yielded 246 original and known-as-of database comparisons.</p>
+</section>
+<section class="card" aria-labelledby="execution-title">
+<div class="section-title">
+<h2 id="execution-title">Online research execution</h2>
+<p class="sub">The local API routes financial and disclosure work into a shared verification stage. Recorded mode delivers a separate, prebuilt replay.</p>
+</div>
+<div id="execution"></div>
+<p class="sub">Original and known-as-of policies cannot import future evidence. Acceptance-date approximation is explicit and excludes the filing or acceptance day. Unlinked amendments remain unresolved. The Costco operating cash flow repair distinguishes 36 weeks of cumulative activity from the standalone reporting quarter.</p>
+</section>
+<section class="card">
+<h2 id="experiments-title">What the experiments showed</h2>
+<table class="experiment" aria-labelledby="experiments-title"><thead><tr><th scope="col">Experiment</th><th scope="col">Observed result</th></tr></thead><tbody>
+<tr><th scope="row">Focused and scoped retrieval</th><td>On the original 14-case development split, focused RRF reached 60.4% Recall@10, and issuer/period scoping reached <strong>64.6% Recall@10</strong> and 100% Recall@100. Strict FTS initially missed candidates on seven of eight evidence cases. MiniLM reduced the scoped Recall@10 to 41.7%. The 90% target remains open.</td></tr>
+<tr><th scope="row">Runtime selection</th><td>On the 96-chunk pilot at batch 8, four-thread CPU ONNX delivered <strong>46.1 chunks/s</strong> at 1.91 GB peak process RSS. The Core ML profile delivered 7.0 chunks/s at 9.97 GB. CPU ONNX served the full generation. The accepted section/table generation contains 86,961 chunks and the fixed baseline 56,267.</td></tr>
+<tr><th scope="row">Synthesis ablation</th><td>Eight known development questions with identical candidate packs yielded <strong>6/8 strict passes</strong> for deterministic assembly, 1/8 for Qwen 1.5B and 0/8 for Qwen 7B. Median request times were 1.02 s, 3.32 s and 10.03 s. Both unsupported drafts and conservatively rejected paraphrases were observed.</td></tr>
+<tr><th scope="row">Archived answer benchmark</th><td><strong>88/100 strict</strong> for both structured-only and the full local agent. Numerical accuracy was 108/115 and citation relevance 238/253. All six mixed/narrative cases failed strict grading in that run. Targeted development repairs and this curated library are separate evidence. The fresh holdout remains unscored.</td></tr>
+</tbody></table>
+</section>
+<section class="card">
+<h2>Reproduce and inspect</h2>
+<p>Use the existing locked environment and cached evidence. From the repository root:</p>
+<pre><code>make check-foundation
+make verify-eval-report RUN=final
+PYTHONPATH=src .venv/bin/python scripts/cpai-workspace.py --presentation-only
+make serve-api</code></pre>
+<p>In the source tree, follow <code>src/cpai/sec</code> for capture/normalization, <code>migrations/005–010</code> for typed data and retrieval storage, <code>src/cpai/agent/harness.py</code> for graph transitions, <code>agent/verification.py</code> for evidence checks and <code>src/cpai/budget.py</code> for reservations. <code>docs/EVALUATION.md</code> records configurations and denominators, and <code>docs/OPERATIONS.md</code> describes the scoped runtime. Research exposes run IDs, selected evidence and timings per recording.</p>
+
+</section>
+</main>
+</body>
+</html>

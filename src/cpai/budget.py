@@ -112,9 +112,9 @@ class ApprovalBook:
         return matches[0]
 
 
-class FictionalPrice(Contract):
+class _Price(Contract):
     price_id: Identifier
-    provider: Literal["fictional"] = "fictional"
+    provider: Literal["fictional", "llama-cpp"]
     revision: Identifier
     task: Literal["generate", "embed", "rerank", "judge"]
     effective_at: Epoch
@@ -128,6 +128,17 @@ class FictionalPrice(Contract):
         return self.input_rate, self.output_rate, self.reasoning_rate
 
 
+class FictionalPrice(_Price):
+    provider: Literal["fictional"] = "fictional"
+
+
+class LocalPrice(_Price):
+    provider: Literal["llama-cpp"] = "llama-cpp"
+    input_rate: Literal[0] = 0
+    output_rate: Literal[0] = 0
+    reasoning_rate: Literal[0] = 0
+
+
 class RunBudget(Contract):
     run_id: UUID
     limit: Amount = 0
@@ -139,7 +150,7 @@ class Attempt(Contract):
     scope_id: Identifier
     call_id: UUID
     number: Annotated[int, Field(ge=1, le=4)] = 1
-    provider: Literal["fictional"] = "fictional"
+    provider: Literal["fictional", "llama-cpp"] = "fictional"
     revision: Identifier
     task: Literal["generate", "embed", "rerank", "judge"]
     scope_digest: Digest
@@ -203,14 +214,14 @@ def _quote(tokens: Tokens, rates: tuple[int, int, int]) -> int:
 
 
 class BudgetLedger:
-    """Single-host accounting for fictional pricing. M0 has no live transport."""
+    """Single-host reservations for fixture accounting and the zero-cost local provider."""
 
     def __init__(
         self,
         directory: Path,
         *,
         approvals: ApprovalBook | None = None,
-        prices: tuple[FictionalPrice, ...] = (),
+        prices: tuple[FictionalPrice | LocalPrice, ...] = (),
         development_limit: Amount = 0,
         clock: Callable[[], float] = time,
     ) -> None:
@@ -259,7 +270,7 @@ class BudgetLedger:
         return row
 
     @staticmethod
-    def _policy(scope: Approval, price: FictionalPrice) -> tuple[str, str]:
+    def _policy(scope: Approval, price: FictionalPrice | LocalPrice) -> tuple[str, str]:
         return (
             sha256(scope.model_dump_json().encode()).hexdigest(),
             sha256(price.model_dump_json().encode()).hexdigest(),
@@ -271,7 +282,7 @@ class BudgetLedger:
             raise BudgetError(Denial.SCOPE_EXPIRED)
         return scope
 
-    def _price(self, scope: Approval, now: int) -> FictionalPrice:
+    def _price(self, scope: Approval, now: int) -> FictionalPrice | LocalPrice:
         matches = [
             price
             for price in self._prices
@@ -389,7 +400,9 @@ class BudgetLedger:
                 raise BudgetError(Denial.LEDGER_UNAVAILABLE)
         return Reservation(id=row_id, amount_micro_usd=amount)
 
-    def _check_policy(self, db: sqlite3.Connection, scope: Approval, price: FictionalPrice) -> None:
+    def _check_policy(
+        self, db: sqlite3.Connection, scope: Approval, price: FictionalPrice | LocalPrice
+    ) -> None:
         recorded = db.execute(
             "SELECT scope_digest, price_digest FROM approved_policy WHERE scope_id = ?",
             (scope.scope_id,),

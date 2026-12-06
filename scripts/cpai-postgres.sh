@@ -3,7 +3,7 @@
 set -eu
 umask 077
 root=$(pwd -P)
-[ -f "$root/scripts/context.sha256" ] && [ -f "$root/fixtures/cpai-financial-v1/manifest.json" ]
+[ -f "$root/pyproject.toml" ] && [ -f "$root/fixtures/cpai-financial-v1/manifest.json" ]
 state=$root/.local/cpai-pg
 socket=$root/.local/cpai-db
 cluster=$state/cluster

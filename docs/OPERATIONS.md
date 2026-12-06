@@ -1,63 +1,66 @@
-# cpai security, cost, observability and deployment
+# cpai operations and reproduction
 
-## Execution modes
+## Installation and offline checks
 
-- Mock mode uses deterministic fixtures and requires no credentials. Local model execution requires preloaded, pinned weights and local-only adapters.
-- Hosted dispatch is disabled in the baseline. The accounting gateway is designed to require a valid scope, known pricing, and bounded request limits before transport.
-- SEC acquisition uses exact scoped URLs, bounded retries, and a local cache. Keep credentials, contact details, budgets, traces, raw data, weights, and state out of tracked files and build contexts.
+Use Python 3.12.13 and uv 0.11.24. The initial sync hydrates the locked dependencies from the public package index. After hydration, the fixture CI uses the workspace cache and requires no credentials, models or corpus.
 
-## Budget gateway and crash handling
+```sh
+uv sync --locked --extra app --no-offline
+make ci-local
+node --test tests/test_financial_presentation.cjs
+```
 
-Use one SQLite database on a private local volume, shared by all workers on **one host**, on a filesystem with working locks. M0 uses this ledger even without Postgres. Centralize all model libraries and transports behind the gateway; disable SDK retries, background tracing and implicit download. Enforce allowed import/adapter boundaries in CI.
+The Python gate checks the lockfile, Ruff formatting and lint, mypy, and the offline test suite. The test guard blocks outbound access. The native PostgreSQL tests are opt-in. The CI workflow is manually triggered and uses read-only repository permissions.
 
-| Ledger record | Fields and invariants |
-|---|---|
-| `scope` | ID, approval reference, sanitized destination, model revision/task set, request/data scope fingerprint, effective/expiry times, price version, per-call/aggregate input/output/reasoning tokens, max requests/retries/concurrency, wall-time, run and cumulative currency limits, status. Immutable limits per version. |
-| `price` | Exact billable units and ceiling rates, provider/model/task, validity window, input/output/reasoning or combined-output semantics, minimum charges and rounding. Reject unbounded tools, variable add-ons or undisclosed maximums. |
-| `attempt` | Unique (run ID, logical call ID, attempt number), scope ID, exposure in integer micro-USD and tokens, state reserved/dispatched/settled/unknown/cancelled-before-send, provider receipt reference if safe, expiry/timestamps and usage quality. Index on scope/run/state. Uniqueness prevents duplicate settlement. |
-| `expense` | Sanitized non-inference approved spend/credit allocations or conservative holds, scope/category, external reconciliation status. All dollar comparisons include existing exposure across scopes. Credits consumed and cash paid tracked separately. |
+## Local application
 
-Before dispatch, tokenize the **complete** request or use a documented conservative upper bound. Check provider context and output limits, including reasoning tokens; if the provider counts reasoning inside output, reserve the combined maximum once. Assume full uncached price, round each billable category upward. Compute `reserve = ceil(input_ceiling × input_rate + output_ceiling × output_rate + separate_reasoning_ceiling × rate + bounded_fees)` in consistent units, applying applicable minimums. In one short `BEGIN IMMEDIATE` transaction check approval scope/expiry, price freshness, per-call caps, retry count, semaphore, request/token pools, run limit, batch limit and cumulative remaining envelope after expenses. Insert the reservation before allowing any network dispatch. Lock contention times out safely. No failing check reaches transport.
+Run `make serve-api` and `make serve-ui` in separate terminals. Both listeners bind to localhost. Interrupt the processes in their respective terminals when finished.
 
-Mark dispatched durably **before** sending. Release a reservation only when non-dispatch is provable or authoritative usage permits settlement. On timeout, disconnect or crash after dispatch, hold the worst-case amount and token/request exposure as unknown. An expired concurrency lease can free a slot only when bounded completion/no active request is established; unknown cost stays reserved. Restart recovers existing attempts without resending them. Every retried call gets a fresh authorized reservation, within the original retry and wall-time caps. Reconciliation is idempotent, uses measured usage and approved price, retains unknowns, distinguishes computed cost from vendor-confirmed billing. Unexpected billing/rate change freezes hosted execution for owner review. Protect cumulative balance across runs and workers, including judges. No delegated worker or CLI can reset it by starting another run.
+- Select **Synthetic fixture** in [Streamlit](http://127.0.0.1:8501) for a clean-checkout demo.
+- Use [API health](http://127.0.0.1:8000/healthz), [readiness](http://127.0.0.1:8000/readyz) and the [OpenAPI schema](http://127.0.0.1:8000/openapi.json) for diagnostics.
+- On a fresh checkout, prepare the browser workspace before starting the API. This step uses the shipped replay bundle.
 
-Internal limits govern what cpai authorizes and records. They cannot guarantee external provider billing. Provider-side pricing or accounting can differ, and a timed-out request can finish and incur charges after the client stops waiting. A future live run needs a separately approved exposure estimate and reconciliation against provider evidence. M0 has only fictional token rates and no live adapter.
+```sh
+mkdir -p .local/cpai-final/preview
+cp -Rn site/research/. .local/cpai-final/preview/
+make serve-api
+```
 
-The default offline path has zero external cost. Budget tests cover concurrent reservations, restart after a timeout, repeated settlement, unknown pricing, retries and exhausted scope.
+Open [the local browser workspace](http://127.0.0.1:8000/workspace/). It can submit new queries once the real corpus is activated. Financial questions require the SEC snapshot. Disclosure and mixed questions additionally use the sealed fixed-window generation, the native PostgreSQL/pgvector runtime and the pinned CPU encoder overlay. Mock is the default. Local Qwen is an optional bounded, preloaded runtime for narrative selection. Hosted inference is unavailable in the application.
 
-## Threat model and acceptance checks
+```sh
+curl -fsS http://127.0.0.1:8000/v1/fixture \
+  -H 'Content-Type: application/json' -d '{"text":"Show fixture revenue"}'
+uv run --offline --frozen cpai research \
+  --text "Compare Apple and Microsoft operating margins for FY2024" --as-of 2026-11-30
+```
 
-| Threat surface | Control | Defensive validation |
-|---|---|---|
-| Untrusted query, document or model output | Delimit text as data, strict schemas, deny extra fields, programmatic routes/tool allowlist, per-run evidence ownership. No SQL/shell/network execution capability in the graph. | Controlled instruction-like text and malformed typed proposals produce no unauthorized effect. Verify mock dispatcher audit and final output. |
-| SQL/data mutation | Parameterized fixed templates, read-only transactions and allowlisted views for the tool role, statement and result caps. Separate migration/ingest/telemetry roles. | Inspect permissions and exercise authorized reader/denied write with inert fixtures under actual DB integration. |
-| Forged citation or inaccurate amount | Snapshot-scoped references, digest/range checks, independent recomputation and support rules. | Foreign run/edition, unsupported text and unit mismatch each yield rejected claims. |
-| SSRF, unsafe parser and display | Only acquisition accepts predeclared SEC hosts/routes. Validate redirects, addresses and scheme, deny local/private targets on outbound path. Offline parser with no external entity/resources, bounded bytes/depth/table size. Escape text. Allow only validated HTTPS citation links on approved source hosts. | Offline fake transport exercises disallowed redirect/address classes. Script-like input stays text; no remote resource loads when viewing a result. |
-| Session leakage and localhost abuse | Bind published ports to loopback, allowlisted Host/Origin, no permissive CORS, same-origin UI handling and CSRF defenses on mutating browser routes, expiring session binding, rate/concurrency/size limits, no persisted secrets in browser code. | Two sessions cannot read or cancel each other's run. Reject oversized/cross-origin requests. Same-origin local app remains usable. |
-| Sensitive logs, prompts and exports | Allowlist fields, normalize exception codes, strip auth headers, contact details, private paths and PII. Minimize hosted payload to approved public content and reviewed query class. Suppress hidden reasoning, prompts and environment dumps. | Synthetic canaries in error paths, headers, content and paths must be absent from traces, client bundles and exports. Visual review covers screenshots/video frames. |
-| Dependency or model supply chain | Lock packages/images/actions and model/tokenizer revisions/digests, review licenses, use safe serialization, disable remote model code, offline scans using a pinned advisory snapshot. | Digest mismatch/unsafe model format blocks hydration. Report advisory database age and unresolved advisories. |
-| Exhaustion, failure or budget abuse | Deadline, queue, bounded graphs, read timeouts, row/byte/token limits, limited models in memory and conservative accounting. | Empty/corrupt DB, malformed JSON, fake rate-limit/timeout, tool failure, cancellation, concurrent reservation and budget exhaustion produce typed outcomes. |
+The second command requires the activated SEC snapshot. An optional Compose setup provides the fixture API and UI on localhost with a non-root CPU image. After hydrating the base images and dependencies, run `docker compose up --build` and stop it with `docker compose stop`. A release-day Compose run has not been verified.
 
-Critical failures include unauthorized effects/outbound calls, cross-session disclosure, exported secrets, cost cap bypass and rendered unverified numerical claims presented as verified. Zero critical failures applies to a stated version of the suite. Residual risks include a compromised local machine, inaccurate issuer tags, an extractive verifier missing semantic context, benchmark contamination, unknown provider billing after a timeout and future dependency flaws.
+## Native data and evaluation
 
-## Observability and evidence
+The native route uses project-local PostgreSQL 16.16 and pgvector 0.8.7, separate ingest and query grants, a Unix socket, and the pinned macOS ARM64 CPU ONNX overlay. Use `cpai sec --help` and `cpai retrieval --help` for acquiring and activating a snapshot and its index. SEC acquisition requires a valid user-agent contact. `scripts/cpai-postgres.sh` supports `fetch`, `build`, `start` and `stop`. Optional model and runtime acquisition scripts pin artifacts and require explicit local acquisition scopes. See [data provenance](DATA.md) and [third-party notices](../NOTICE.md).
 
-`EventV1(run_id, seq, parent_seq?, elapsed_ms, stage, kind, outcome, attrs)` spans resolution, retrieval, tool dispatch, model call, verification and completion. Server-generated correlation IDs link request/attempt/run. Safe attributes include route and reason enums, public CIK/period, template ID, admitted evidence IDs, lane scores, bounded safe tool observations, model/settings/config hash, per-stage time, usage by type, estimated/actual-status, cache status, retries and error codes. Export public SQL **template ID/display form** plus allowlisted typed operands. Raw SQL traffic, arbitrary prompts and private user questions have no default export path.
+```sh
+make test-eval
+make test-retrieval
+make test-db      # requires the initialized project-local PostgreSQL socket
+```
 
-Store private run events locally, bounded by TTL/size (initial retention 7 days for transient sessions, user-selected recordings explicitly retained under separate local manifests). Expose run events only to their session. Aggregate local reports by route/mode with p50/p95, failure counts, cache hits, request and cost totals, missing usage and memory samples. Optional OpenTelemetry/Langfuse egress requires separate destination, retention, fields and cost approval. Default local telemetry needs no network.
+The archived real-corpus comparisons require their original local inputs.
 
-## Reproduction, CI and deployment
+| Reproduction task | Entry point | Inputs |
+| --- | --- | --- |
+| Regrade an archived answer run | `make verify-eval-report RUN=final DATASET=path/to/cases.json` | Archived run outputs and case file |
+| Run the structured-only evaluation | `make eval-dev` | Local source audits, M2 evidence judgments and sealed SEC snapshot |
+| Repeat the scoped retrieval comparison | `sh scripts/cpai-m2-db.sh scoped <new-run-id>` | Hydrated native runtime, sealed indexes, dev judgments and local models |
+| Build the recorded workspace | `uv run --offline --frozen python scripts/cpai-workspace.py` | Sealed corpus, chunk manifest and saved ranking receipts |
+| Check exported financial records against local inputs | `uv run --offline --frozen python scripts/cpai-review-recordings.py` | Built preview and saved execution receipts |
 
-- Lock project dependencies, model revisions, base-image digests, OS/architecture, schema, manifests, prompt/config and advisory snapshot. Store caches, temporary state and approved weights in workspace-local ignored directories; disable package/model telemetry. Record exact hydration inputs and which initial steps require internet/approvals. Reproduce with cached dependencies and seeded fixtures while external networking is denied.
-- Compose project `cpai` contains `cpai-db`, `cpai-api`, `cpai-ui` with non-root app images, named local volumes and health/readiness checks. Embed no credentials. Publish UI/API only to 127.0.0.1. Keep DB internal, preferably via a permissioned Unix socket volume with local peer authentication and distinct service UIDs/DB roles. Disable TCP DB listeners on that profile. A native app can use a native Postgres socket or run the CPU Compose path. For native MPS plus container DB, validate a loopback-only bridge with scoped authentication before enabling that profile; credential access/creation follows the owner gate. Do not enable cluster-wide trust authentication. Bootstrap schema and grants in a dedicated restricted job. No container receives Docker's control socket.
-- `docker compose up --build` is the intended hydrated local entry. Document migrations, demo seed, readiness probe, stop/start with volumes retained, CPU vs native MPS paths and real-data workflow separately. For genuine recordings use a tested profile with a real local model or approved hosted inference. A fresh machine needs prerequisites/images first. No destructive volume reset in normal setup or tests.
-- Local CI entry runs pinned Ruff format/lint, mypy, pytest unit/API/e2e/regression/security/failure suites, actual pgvector integration, smoke packaging, static security/dependency checks and `git diff --check` once Git exists. Fixture tests deny nonlocal sockets/transports; allow only explicit local DB/UI transports in integration. Separate slow/live markers, protect CI against opting into live calls via untrusted inputs, build from prefetched assets with offline install flags. Keep plan/draft GitHub Actions inert before owner approval; later use SHA-pinned actions, read-only repo permissions, no secrets or write token for PR jobs, no deployment trigger on pushes or untrusted PRs. An optional manual deployment/publish workflow requires a separate destination/cost approval. Local reports list exclusions/skips.
-- Bounded local load: warm up 5 calls, measure 30 local fixture calls at concurrency 1 then 2, cap each cohort at 5 minutes and label them mock. Separately define and cap a real **local** standard-query cohort against a fixed model/snapshot; measure cold/first vs warm, latency (including timeouts), errors, total elapsed, throughput, peak memory, tokens and cache behavior. Pause before exceeding resource approval limits. Never extrapolate mock response time to model or cloud performance.
+The source checkout ships the test fixtures and reviewed static projections. It requires the saved local sources to reconstruct the historical benchmark receipts or regenerate the real-corpus projections. [Evaluation methods and coverage](EVALUATION.md)
 
-## Optional temporary AWS rehearsal
+## Static showcase
 
-M5 prepares a local diagram, offline-validated template, bill of materials, packaging instructions and teardown checklist. Candidate topology: one CPU EC2 instance, one encrypted, size-capped delete-on-termination EBS volume, no public DB/listener. Select a compatible ARM64 instance/image or measure x86 build separately. Candidate region us-east-1 is a planning choice only. Prefer a prebuilt local artifact and an approved private means to stage/access it. If using S3, specify one private, tagged temporary bucket/prefix and exact bytes. If using SSM, enumerate necessary regional endpoints/services, access role, networking and their charges. Avoid NAT gateway, load balancer and permanent public endpoint. A private subnet alone does not supply SSM or image access. If no economical, approved network path exists, retain local deployment evidence.
+Open `site/research/index.html` or serve the folder from a loopback static server. The site uses relative asset paths and runs without application services. The archived first showcase under `site/` uses JSON fetch and needs a static file server.
 
-Before any account inspection, live plan, upload or provision, produce a **separate authorization** explicitly covering applicable steps. List exact tagged resources (`Project=cpai` and owner-approved run ID/expiry), IAM permissions, allowed ingress/egress, packages/data, region, runtime (proposed ≤60 min), load max and teardown window. Count instance hours, storage duration, endpoints/IPv4 if needed, requests, log retention, transfer, snapshots and temporary staging. Estimate from verified regional rates × maximum billable units including minimums. Show expected, worst within planned lifetime, and continuing hourly/daily exposure after failed cleanup. Budget alerts are advisory. Do not promise a finite worst case if resources can linger. Obtain a separate decision on using credits and any access to check eligibility.
-
-Use least privilege and private connectivity, TLS and authentication for any approved externally reachable control path. Capture sanitized health, CPU-only query, bounded load and evidence digests. Teardown only recorded resource IDs after matching tags/account/region, including volume/snapshot, IP, registry/image, bucket versions, logs and endpoints if created. Verify inventory and later billing when approved. Report unverified cleanup or delayed charges as outstanding exposure. No provisioning, account inspection, pricing commitment or approval occurred in planning.
+The manual **Publish cpai Pages** workflow packages the accepted research workspace at the Pages root and the first showcase at `archive/`. It deploys only on a manual run from the default branch. Pages uses **GitHub Actions** as its publishing source.

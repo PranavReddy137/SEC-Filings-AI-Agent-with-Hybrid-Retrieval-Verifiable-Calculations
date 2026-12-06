@@ -49,7 +49,28 @@ fi
 if [ "$(query -c 'SELECT max(version) FROM cpai.schema_version')" = 4 ]; then
     query -1 -f migrations/005_cpai_sec_expansion.sql
 fi
-[ "$(query -c 'SELECT max(version) FROM cpai.schema_version')" = 5 ]
+if [ "$(query -c 'SELECT max(version) FROM cpai.schema_version')" = 5 ]; then
+    query -1 -f migrations/006_cpai_retrieval.sql
+fi
+if [ "$(query -c 'SELECT max(version) FROM cpai.schema_version')" = 6 ]; then
+    query -1 -f migrations/007_cpai_retrieval_stage.sql
+fi
+if [ "$(query -c 'SELECT max(version) FROM cpai.schema_version')" = 7 ]; then
+    query -1 -f migrations/008_cpai_retrieval_hnsw.sql
+fi
+if [ "$(query -c 'SELECT max(version) FROM cpai.schema_version')" = 8 ]; then
+    query -1 -f migrations/009_cpai_retrieval_hybrid.sql
+fi
+if [ "$(query -c 'SELECT max(version) FROM cpai.schema_version')" = 9 ]; then
+    query -1 -f migrations/010_cpai_scoped_retrieval.sql
+fi
+[ "$(query -c 'SELECT max(version) FROM cpai.schema_version')" = 10 ] || exit 78
 tmp=$(mktemp -d "$PWD/.local/pytest-db.XXXXXXXX")
-CPAI_TEST_POSTGRES=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --offline --frozen pytest -q \
-    --basetemp="$tmp" tests/test_postgres.py tests/test_sec_postgres.py
+extra=""
+case "${1:-}" in
+    all) extra="--extra app"; set -- tests ;;
+    '') set -- tests/test_postgres.py tests/test_sec_postgres.py tests/test_retrieval_postgres.py ;;
+    *) exit 64 ;;
+esac
+CPAI_TEST_POSTGRES=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run --offline --frozen $extra pytest -q \
+    --basetemp="$tmp" "$@"

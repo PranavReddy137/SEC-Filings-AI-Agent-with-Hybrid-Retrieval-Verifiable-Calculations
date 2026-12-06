@@ -6,6 +6,9 @@ venv/
 /AGENTS.md
 /CPAI_CONTEXT.md
 /docs/HANDOFF.md
+/docs/HLD.md
+/docs/LLD.md
+/docs/DEVELOPMENT.md
 /docs/PLANS.md
 /docs/PROGRESS.md
 /docs/PRD.md
@@ -27,6 +30,7 @@ __pycache__/
 .cache/
 .coverage*
 .DS_Store
+.Rhistory
 .env*
 !/.env.example
 .aws/
@@ -75,3 +79,5 @@ secrets.*
 /logs/
 /traces/
 /runtime/
+
+/.streamlit/secrets.toml

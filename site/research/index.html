@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cpai · Research workspace</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="workspace.css">
+<script defer src="catalog.js"></script>
+<script defer src="data.js"></script>
+<script defer src="presentation.js"></script>
+<script defer src="workspace.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-inner">
+  <a class="brand" href="#comparison" aria-label="cpai research">cpai<span>.</span></a>
+  <nav aria-label="Workspace"><a href="#comparison">Research</a><a href="#companies">Companies</a><a href="#filings">Filings</a><a href="engineering.html">Engineering</a></nav>
+  <p class="mode" id="mode">Recorded research</p>
+</div>
+</header>
+<div class="layout">
+<main id="workspace" tabindex="-1" hidden></main>
+<main id="research-page">
+  <section class="research-intro research-panel" aria-labelledby="research-title">
+    <div class="research-intro-content">
+      <h1 id="research-title">Financial intelligence, grounded in evidence</h1>
+      <p>cpai helps you research public companies, compare financial performance, and investigate corporate disclosures. It combines reported financial data with evidence from SEC filings, so you can trace each supported finding back to its source.</p>
+      <a class="primary research-action" href="#recorded-research">Explore recorded research</a>
+      <ul class="coverage" aria-label="Corpus coverage">
+        <li><strong>20</strong> companies</li>
+        <li><strong>241</strong> SEC filings</li>
+        <li><strong>430,695</strong> financial observations</li>
+        <li><strong>FY2023–2025</strong></li>
+      </ul>
+    </div>
+    <div class="research-art" aria-hidden="true">
+      <svg viewBox="0 0 560 490" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <path class="art-grid" d="M60 71v348m55-348v348m55-348v348m55-348v348m55-348v348m55-348v348m55-348v348m55-348v348m55-348v348M60 91h440M60 146h440M60 201h440M60 256h440M60 311h440M60 366h440M60 419h440"/>
+        <path class="art-secondary" d="M99 65h177l41 41v302H99z"/>
+        <path class="art-document" d="M67 94h178l41 41v300H67z"/>
+        <path class="art-line" d="M245 94v41h41M98 207h153M98 237h153M98 267h153M98 297h153M98 327h153M175 207v120M217 207v120M98 371h153M98 393h106"/>
+        <path class="art-label" d="M98 151h93m-93 20h64"/>
+        <path class="art-accent" d="M185 250h22m20 0h18M98 345h33"/>
+        <rect class="art-document" x="251" y="157" width="248" height="204" rx="7"/>
+        <path class="art-line" d="M280 213h190m-190 34h190m-190 34h190m-190 34h190M280 315V212"/>
+        <path class="art-label" d="M280 183h84m-84 13h46"/>
+        <path class="art-bars" d="M303 314v-29h24v29m16 0v-49h24v49m16 0v-44h24v44m16 0v-79h24v79"/>
+        <path class="art-accent" d="m294 280 42-29 34 7 38-31 49-16"/>
+        <circle class="art-dot" cx="408" cy="227" r="4"/>
+        <circle class="art-dot" cx="457" cy="211" r="4"/>
+        <path class="art-provenance" d="M239 250h-18v146h155m-3 0h21v-35"/>
+        <rect class="art-verified" x="338" y="379" width="161" height="55" rx="6"/>
+        <circle class="art-accent" cx="361" cy="406" r="10"/>
+        <path class="art-accent" d="m357 405 3 3 5-5"/>
+        <path class="art-label" d="M383 402h86m-86 11h56"/>
+        <circle class="art-dot" cx="221" cy="250" r="3"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="recorded-research" class="recorded-section research-panel" aria-labelledby="recorded-title" tabindex="-1">
+    <div class="research-section-heading">
+      <h2 id="recorded-title">Recorded research</h2>
+      <p class="sub">Explore saved questions, findings, and the evidence behind them.</p>
+    </div>
+    <div class="recorded-layout">
+      <aside id="library" aria-labelledby="library-title">
+        <h3 id="library-title">Research library</h3>
+        <div class="filters" id="library-filters"></div>
+        <p class="sub" id="record-count" aria-live="polite"></p>
+        <nav id="records" aria-label="Recorded questions"></nav>
+        <div id="record-picker"></div>
+      </aside>
+      <div id="recorded-answer" class="recorded-answer" aria-label="Selected recorded answer"></div>
+    </div>
+    <div class="research-transition">
+      <div>
+        <h3>Have a question of your own?</h3>
+        <p class="sub">Explore company financials and original SEC filings through live research.</p>
+      </div>
+      <a class="primary research-action" href="#live-research">Try your own question</a>
+    </div>
+  </section>
+
+  <section id="live-research" class="live-section research-panel" aria-labelledby="live-title" tabindex="-1">
+    <div class="live-content">
+      <div class="research-section-heading">
+        <h2 id="live-title">Your question. Original evidence.</h2>
+        <p class="sub">Ask a question about the available companies and SEC filings.</p>
+      </div>
+      <div id="live-form"></div>
+      <div id="live-answer" tabindex="-1" aria-label="Live research result"></div>
+    </div>
+  </section>
+</main>
+</div>
+<dialog id="evidence" aria-labelledby="evidence-title">
+<div class="dialog-head"><h2 id="evidence-title">Supporting evidence</h2><form method="dialog"><button>Close</button></form></div>
+<div id="evidence-content"></div>
+</dialog>
+</body>
+</html>

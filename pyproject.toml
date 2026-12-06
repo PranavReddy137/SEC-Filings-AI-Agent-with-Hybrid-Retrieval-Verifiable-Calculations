@@ -1,9 +1,12 @@
 [project]
 name = "cpai"
-version = "0.1.0"
+version = "0.2.0"
 description = "Evidence-grounded financial intelligence"
 requires-python = ">=3.11,<3.13"
-dependencies = ["pydantic==2.11.9"]
+dependencies = ["langgraph==1.2.24", "pydantic==2.11.9"]
+
+[project.optional-dependencies]
+app = ["fastapi>=0.116,<1", "streamlit>=1.49,<2", "uvicorn>=0.35,<1"]
 
 [project.scripts]
 cpai = "cpai.cli:main"
@@ -29,6 +32,7 @@ authenticate = "never"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-ra --strict-config --strict-markers"
 cache_dir = ".local/pytest-cache"
 
@@ -44,3 +48,8 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 python_version = "3.11"
 strict = true
 cache_dir = ".local/mypy-cache"
+
+[[tool.mypy.overrides]]
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true

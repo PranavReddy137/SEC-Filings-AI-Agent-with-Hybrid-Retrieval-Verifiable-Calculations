@@ -1,5 +1,5 @@
 from typing import Literal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from cpai.config import Settings
 from cpai.contracts import Evidence, ExecutionEvent, FailureCode, QueryIn, QueryOut
@@ -7,9 +7,11 @@ from cpai.fixture import FOUNDATION_REVENUE
 from cpai.providers import Gateway, ProviderError, Route
 
 
-def query_fixture(request: QueryIn, settings: Settings, gateway: Gateway) -> QueryOut:
+def query_fixture(
+    request: QueryIn, settings: Settings, gateway: Gateway, *, request_id: UUID | None = None
+) -> QueryOut:
     start = gateway.clock()
-    request_id, run_id = uuid4(), uuid4()
+    request_id, run_id = request_id or uuid4(), uuid4()
     status: Literal["answered", "abstained", "failed"]
     provider_calls = tool_calls = 0
     error_code = None

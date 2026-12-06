@@ -1,0 +1,24 @@
+name: cpai
+services:
+  cpai-api:
+    image: cpai-app:local
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8501:8501"
+    networks: [cpai-fixture]
+    healthcheck:
+      test: ["CMD", "/cpai/.venv/bin/python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+  cpai-ui:
+    image: cpai-app:local
+    network_mode: "service:cpai-api"
+    depends_on:
+      cpai-api:
+        condition: service_healthy
+    command: ["/cpai/.venv/bin/python", "-m", "cpai.ui_server", "--container"]
+networks:
+  cpai-fixture:
+    internal: true

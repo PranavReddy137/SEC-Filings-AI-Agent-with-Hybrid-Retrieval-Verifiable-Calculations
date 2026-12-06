@@ -255,6 +255,18 @@ class SecStore:
         return doc
 
 
+Availability = Literal["observed", "acceptance_approximation"]
+
+
+def filing_available(
+    filing: SecFiling, artifact: Artifact, cutoff: date, availability: Availability
+) -> bool:
+    if availability == "observed":
+        return artifact.acquired_at.astimezone(EASTERN).date() <= cutoff
+    # Acceptance is an explicit proxy. Exclude the acceptance/filing day itself.
+    return max(filing.accepted_at.astimezone(EASTERN).date(), filing.filed_on) < cutoff
+
+
 class Request(Contract):
     cik: CIK
     metric: str
@@ -262,7 +274,7 @@ class Request(Contract):
     as_of: date
     currency: str = "USD"
     vintage: Literal["original", "known_as_of"] = "original"
-    availability: Literal["observed", "acceptance_approximation"] = "observed"
+    availability: Availability = "observed"
     comparative_accession: Accession | None = None
 
 
@@ -287,7 +299,7 @@ class Result(Contract):
     ) = None
     effective_cutoff: date
     vintage: Literal["original", "known_as_of"]
-    availability: Literal["observed", "acceptance_approximation"]
+    availability: Availability
     filing: SecFiling | None = None
     source_available_at: None = None
     artifact: Artifact | None = None
@@ -351,10 +363,7 @@ def select(
     filings = [f for f in snapshot.acquisition.filings if f.cik == request.cik]
 
     def available(filing: SecFiling) -> bool:
-        if request.availability == "observed":
-            return artifacts[filing.url].acquired_at.astimezone(EASTERN).date() <= cutoff
-        # Acceptance is an explicit proxy. Exclude the acceptance/filing day itself.
-        return max(filing.accepted_at.astimezone(EASTERN).date(), filing.filed_on) < cutoff
+        return filing_available(filing, artifacts[filing.url], cutoff, request.availability)
 
     p = request.period
     if request.comparative_accession:
