@@ -24,7 +24,7 @@ jobs:
       - name: Screen tracked publication inputs
         run: |
           python scripts/cpai-public-audit.py
-          for source in site/cpai.js site/research/*.js; do node --check "$source"; done
+          for source in site/research/*.js; do node --check "$source"; done
           node --test tests/test_financial_presentation.cjs
           sh scripts/cpai-pages.sh "$RUNNER_TEMP/cpai-pages"
       - name: Run offline checks

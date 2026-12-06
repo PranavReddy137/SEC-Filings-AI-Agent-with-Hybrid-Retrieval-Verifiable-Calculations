@@ -8,13 +8,9 @@ fi
 
 output=$1
 mkdir -- "$output"
-mkdir -- "$output/archive"
 
 for file in architecture.js catalog.js data.js engineering.html index.html presentation.js workspace.css workspace.js; do
     cp "site/research/$file" "$output/$file"
 done
 
 cp site/.nojekyll "$output/.nojekyll"
-for file in cpai-replays.json cpai.css cpai.js index.html; do
-    cp "site/$file" "$output/archive/$file"
-done

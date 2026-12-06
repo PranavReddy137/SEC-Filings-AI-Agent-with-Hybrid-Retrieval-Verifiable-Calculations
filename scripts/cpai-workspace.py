@@ -23,7 +23,6 @@ from cpai.workspace import compose_workspace
 ROOT = Path(".local/cpai-final")
 CORPUS = "c672d5276428e63a7fb0b3189a414773f42ebd00ff246fd217b3681e6e636150"
 FIXED = "0d5ff7dc37c184055a94f5836e9846dcdb524fffba04d733445102dd753e3fe0"
-ARCHIVE = "13184bcfc7c4c087bbf8f080c723c66fd9eed70fa17e6481c961cde3ec036740"
 SLATE = (
     ("comparison", "comparison", "Compare Apple and Microsoft FY2024 revenue and net income", ""),
     ("amd-intel", "comparison", "Compare AMD and Intel FY2025 Q2 revenue and net income", ""),
@@ -292,8 +291,8 @@ def main():
         return
     store = CachedStore(Cache())
     snapshot = store.active()
-    if snapshot.id != CORPUS or digest(Path("site/cpai-replays.json").read_bytes()) != ARCHIVE:
-        raise ValueError("Workspace snapshot or original archive differs from the reviewed version")
+    if snapshot.id != CORPUS:
+        raise ValueError("Workspace snapshot differs from the reviewed version")
     cached = ROOT / "catalog.json"
     if options.reuse_catalog:
         data = json.loads(cached.read_bytes())

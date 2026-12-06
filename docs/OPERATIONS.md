@@ -61,6 +61,6 @@ The source checkout ships the test fixtures and reviewed static projections. It 
 
 ## Static showcase
 
-Open `site/research/index.html` or serve the folder from a loopback static server. The site uses relative asset paths and runs without application services. The archived first showcase under `site/` uses JSON fetch and needs a static file server.
+Open `site/research/index.html` or serve the folder from a loopback static server. The site uses relative asset paths and runs without application services.
 
-The manual **Publish cpai Pages** workflow packages the accepted research workspace at the Pages root and the first showcase at `archive/`. It deploys only on a manual run from the default branch. Pages uses **GitHub Actions** as its publishing source.
+The manual **Publish cpai Pages** workflow packages the accepted research workspace at the Pages root. It deploys only on a manual run from the default branch. Pages uses **GitHub Actions** as its publishing source.
